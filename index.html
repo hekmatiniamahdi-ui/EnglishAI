@@ -551,8 +551,7 @@
                 return;
             }
 
-            // Mock evaluation
-            const score = Math.floor(Math.random() * 30) + 70; // 70-100
+            const score = Math.floor(Math.random() * 30) + 70;
             const feedbacks = [
                 "عالی! تلفظ شما بسیار خوب بود.",
                 "خوب است! سعی کنید روی تلفظ کلمات بیشتر کار کنید.",
@@ -568,3 +567,195 @@
             const content = document.getElementById('speakingContent');
             const scoreClass = score >= 80 ? 'score-good' : score >= 60 ? 'score-ok' : 'score-bad';
             
+            content.innerHTML = `
+                <div class="feedback-box">
+                    <h2 style="text-align: center; margin-bottom: 20px;">نتیجه ارزیابی</h2>
+                    <div class="score-display ${scoreClass}">${score}/100</div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="example-title">شما گفتید:</div>
+                    <div class="example-text" style="direction: ltr; text-align: left;">${userText}</div>
+                </div>
+
+                <div class="exercise-card" style="border-left-color: #10b981;">
+                    <div class="example-title" style="color: #10b981;">بازخورد:</div>
+                    <p style="line-height: 1.8; color: #333;">${feedback}</p>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-success" onclick="nextExercise()">
+                        ${currentExerciseIndex < speakingExercises.length - 1 ? 'تمرین بعدی →' : 'شروع مجدد'}
+                    </button>
+                </div>
+            `;
+        }
+
+        function nextExercise() {
+            if (currentExerciseIndex < speakingExercises.length - 1) {
+                currentExerciseIndex++;
+                renderSpeakingExercise();
+            } else {
+                alert('🎉 تبریک! تمام تمرینات را تکمیل کردید!');
+                currentExerciseIndex = 0;
+                renderSpeakingExercise();
+            }
+        }
+
+        function renderListeningQuestion() {
+            const question = listeningQuestions[currentQuestionIndex];
+            const content = document.getElementById('listeningContent');
+            
+            selectedOption = null;
+            isAnswered = false;
+            
+            content.innerHTML = `
+                <div style="background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="font-size: 1.5em; font-weight: bold; color: #10b981;">امتیاز: ${listeningScore}</div>
+                        <div style="color: #666;">سؤال ${currentQuestionIndex + 1} از ${listeningQuestions.length}</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${((currentQuestionIndex + 1) / listeningQuestions.length) * 100}%"></div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 15px; text-align: center; margin: 20px 0;">
+                    <h3 style="margin-bottom: 15px;">🔊 صوت را بشنوید</h3>
+                    <button class="btn" style="background: white; color: #667eea;" onclick="playAudio()">▶️ پخش صوت</button>
+                    <p style="margin-top: 15px; font-size: 0.9em; opacity: 0.9;">می‌توانید چندین بار گوش کنید</p>
+                </div>
+
+                <div class="exercise-card">
+                    <h3 style="margin-bottom: 20px; font-size: 1.3em;">${question.question}</h3>
+                    
+                    <ul class="options-list" id="optionsList">
+                        ${question.options.map((opt, idx) => `
+                            <li class="option-item" onclick="selectOption(${idx})">
+                                <div class="option-label">${String.fromCharCode(65 + idx)}</div>
+                                <div style="flex: 1;">${opt}</div>
+                            </li>
+                        `).join('')}
+                    </ul>
+
+                    <div class="button-group" id="actionButtons">
+                        <button class="btn btn-primary" onclick="submitAnswer()" id="submitBtn" disabled>✓ ثبت جواب</button>
+                    </div>
+                </div>
+
+                <div class="tips-box">
+                    <div class="tips-title">💡 نکات مفید:</div>
+                    <div class="tips-list">
+                        • اول صوت را گوش کنید<br>
+                        • روی کلمات کلیدی تمرکز کنید<br>
+                        • در صورت نیاز دوباره گوش دهید<br>
+                        • عجله نکنید، دقت کنید
+                    </div>
+                </div>
+            `;
+        }
+
+        function playAudio() {
+            const question = listeningQuestions[currentQuestionIndex];
+            alert('🔊 متن صوتی:\n\n"' + question.audio + '"');
+        }
+
+        function selectOption(index) {
+            if (isAnswered) return;
+            
+            selectedOption = index;
+            const items = document.querySelectorAll('.option-item');
+            items.forEach((item, idx) => {
+                item.classList.remove('selected');
+                if (idx === index) {
+                    item.classList.add('selected');
+                }
+            });
+            
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        function submitAnswer() {
+            if (selectedOption === null || isAnswered) return;
+            
+            isAnswered = true;
+            const question = listeningQuestions[currentQuestionIndex];
+            const isCorrect = selectedOption === question.correctAnswer;
+            
+            if (isCorrect) {
+                listeningScore++;
+            }
+            
+            const items = document.querySelectorAll('.option-item');
+            items.forEach((item, idx) => {
+                if (idx === question.correctAnswer) {
+                    item.classList.add('correct');
+                } else if (idx === selectedOption && !isCorrect) {
+                    item.classList.add('wrong');
+                }
+            });
+            
+            document.getElementById('actionButtons').innerHTML = `
+                <button class="btn btn-success" onclick="nextQuestion()">
+                    ${currentQuestionIndex < listeningQuestions.length - 1 ? 'سؤال بعدی →' : 'مشاهده نتیجه'}
+                </button>
+            `;
+            
+            alert(isCorrect ? '✅ درست! آفرین!' : '❌ نادرست! جواب صحیح: ' + question.options[question.correctAnswer]);
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < listeningQuestions.length - 1) {
+                currentQuestionIndex++;
+                renderListeningQuestion();
+            } else {
+                const percentage = Math.round((listeningScore / listeningQuestions.length) * 100);
+                alert(`🎉 تمام شد!\n\nامتیاز شما: ${listeningScore} از ${listeningQuestions.length}\nدرصد: ${percentage}%`);
+                currentQuestionIndex = 0;
+                listeningScore = 0;
+                renderListeningQuestion();
+            }
+        }
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/EnglishAI/service-worker.js')
+                    .catch((error) => console.log('Service Worker failed:', error));
+            });
+        }
+
+        // Install prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallButton();
+        });
+
+        function showInstallButton() {
+            const installDiv = document.createElement('div');
+            installDiv.style.cssText = 'position: fixed; bottom: 20px; left: 20px; right: 20px; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; z-index: 1000;';
+            installDiv.innerHTML = `
+                <p style="margin-bottom: 15px; color: #333; font-weight: bold;">📱 این برنامه را روی گوشی نصب کنید</p>
+                <button onclick="installApp()" style="background: #667eea; color: white; border: none; padding: 12px 24px; border-radius: 10px; font-size: 1em; cursor: pointer;">نصب برنامه</button>
+                <button onclick="this.parentElement.remove()" style="background: #e5e7eb; color: #333; border: none; padding: 12px 24px; border-radius: 10px; font-size: 1em; cursor: pointer; margin-right: 10px;">بعداً</button>
+            `;
+            document.body.appendChild(installDiv);
+        }
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted install');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+    </script>
+</body>
+</html>
