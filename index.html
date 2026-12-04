@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="یادگیری زبان انگلیسی با هوش مصنوعی - تمرین Speaking و Listening">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EnglishAI">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>EnglishAI - یادگیری زبان انگلیسی با هوش مصنوعی</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        .card-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.8em;
+        }
+
+        .card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .screen {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .back-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: #5568d3;
+        }
+
+        .exercise-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .exercise-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .exercise-desc {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .example-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+        }
+
+        .example-title {
+            font-weight: bold;
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        .example-text {
+            color: #333;
+            font-style: italic;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .recording-indicator {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            margin: 20px 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .feedback-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .score-good { color: #10b981; }
+        .score-ok { color: #f59e0b; }
+        .score-bad { color: #ef4444; }
+
+        .options-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .option-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option-item:hover {
+            background: #e3f2fd;
+        }
+
+        .option-item.selected {
+            border-color: #667eea;
+            background: #e0e7ff;
+        }
+
+        .option-item.correct {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+
+        .option-item.wrong {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+
+        .option-label {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .progress-bar {
+            background: #e5e7eb;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .input-box {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1.1em;
+            margin: 15px 0;
+            font-family: inherit;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .tips-box {
+            background: #dbeafe;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #3b82f6;
+            margin: 20px 0;
+        }
+
+        .tips-title {
+            color: #1e40af;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .tips-list {
+            color: #1e3a8a;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Home Screen -->
+        <div id="homeScreen" class="screen active">
+            <div class="header">
+                <h1>🎓 EnglishAI</h1>
+                <p>یادگیری زبان انگلیسی با هوش مصنوعی</p>
+            </div>
+
+            <div class="cards">
+                <div class="card" onclick="showScreen('speakingScreen')">
+                    <div class="card-icon">🎤</div>
+                    <h2>تمرین صحبت‌کردن</h2>
+                    <p>مهارت Speaking خود را با تمرینات تعاملی تقویت کنید. AI به تلفظ و گرامر شما بازخورد می‌دهد.</p>
+                </div>
+
+                <div class="card" onclick="showScreen('listeningScreen')">
+                    <div class="card-icon">👂</div>
+                    <h2>تمرین شنیداری</h2>
+                    <p>مهارت Listening خود را با سؤالات چندگزینه‌ای تست کنید و درک مطلب را تمرین کنید.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Speaking Screen -->
+        <div id="speakingScreen" class="screen">
+            <button class="back-button" onclick="showScreen('homeScreen')">← بازگشت</button>
+            
+            <h1 style="margin-bottom: 20px; color: #667eea;">🎤 تمرین صحبت‌کردن</h1>
+            
+            <div id="speakingContent"></div>
+        </div>
+
+        <!-- Listening Screen -->
+        <div id="listeningScreen" class="screen">
+            <button class="back-button" onclick="showScreen('homeScreen')">← بازگشت</button>
+            
+            <h1 style="margin-bottom: 20px; color: #667eea;">👂 تمرین شنیداری</h1>
+            
+            <div id="listeningContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const speakingExercises = [
+            {
+                id: 1,
+                prompt: "خودت را معرفی کن",
+                description: "به انگلیسی درباره اسم، سن و شهر خودت صحبت کن",
+                example: "Hello, my name is Sara. I'm 25 years old and I live in Tehran."
+            },
+            {
+                id: 2,
+                prompt: "علاقه‌مندی‌های خود را توضیح بده",
+                description: "درباره هابی‌ها و چیزهایی که دوست داری صحبت کن",
+                example: "I love reading books and playing football. In my free time, I also enjoy cooking."
+            },
+            {
+                id: 3,
+                prompt: "روز معمولی خود را شرح بده",
+                description: "بگو که هر روز چه کارهایی انجام می‌دهی",
+                example: "I usually wake up at 7 AM, have breakfast, and then go to work. In the evening, I study English."
+            },
+            {
+                id: 4,
+                prompt: "درباره آخرین سفرت بگو",
+                description: "آخرین سفرت کجا بود و چه کردی؟",
+                example: "Last summer, I visited Isfahan. I saw beautiful mosques and tried delicious food."
+            },
+            {
+                id: 5,
+                prompt: "اهداف آینده‌ات را بیان کن",
+                description: "درباره برنامه‌ها و آرزوهای آینده‌ات صحبت کن",
+                example: "In the future, I want to study abroad and improve my English skills. I also hope to travel around the world."
+            }
+        ];
+
+        const listeningQuestions = [
+            {
+                id: 1,
+                audio: "Hello, my name is John. I work as a teacher in London.",
+                question: "جان چه شغلی دارد؟",
+                options: ["دکتر", "معلم", "مهندس", "خلبان"],
+                correctAnswer: 1
+            },
+            {
+                id: 2,
+                audio: "I love traveling. Last year I visited Japan and tried sushi for the first time.",
+                question: "او سال گذشته کجا رفت؟",
+                options: ["چین", "کره", "ژاپن", "تایلند"],
+                correctAnswer: 2
+            },
+            {
+                id: 3,
+                audio: "My favorite hobby is playing the guitar. I practice every evening after dinner.",
+                question: "او چه زمانی گیتار تمرین می‌کند؟",
+                options: ["صبح", "ظهر", "بعد از شام", "شب"],
+                correctAnswer: 2
+            },
+            {
+                id: 4,
+                audio: "The weather is beautiful today. The sun is shining and there are no clouds in the sky.",
+                question: "امروز هوا چطور است؟",
+                options: ["بارانی", "ابری", "برفی", "آفتابی"],
+                correctAnswer: 3
+            },
+            {
+                id: 5,
+                audio: "I have three pets: two cats and one dog. They are all very friendly.",
+                question: "او چند حیوان خانگی دارد؟",
+                options: ["دو تا", "سه تا", "چهار تا", "پنج تا"],
+                correctAnswer: 1
+            }
+        ];
+
+        let currentExerciseIndex = 0;
+        let currentQuestionIndex = 0;
+        let listeningScore = 0;
+        let selectedOption = null;
+        let isAnswered = false;
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+
+            if (screenId === 'speakingScreen') {
+                currentExerciseIndex = 0;
+                renderSpeakingExercise();
+            } else if (screenId === 'listeningScreen') {
+                currentQuestionIndex = 0;
+                listeningScore = 0;
+                renderListeningQuestion();
+            }
+        }
+
+        function renderSpeakingExercise() {
+            const exercise = speakingExercises[currentExerciseIndex];
+            const content = document.getElementById('speakingContent');
+            
+            content.innerHTML = `
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${((currentExerciseIndex + 1) / speakingExercises.length) * 100}%"></div>
+                </div>
+                
+                <p style="color: #666; margin-bottom: 20px;">تمرین ${currentExerciseIndex + 1} از ${speakingExercises.length}</p>
+                
+                <div class="exercise-card">
+                    <div class="exercise-title">${exercise.prompt}</div>
+                    <div class="exercise-desc">${exercise.description}</div>
+                    
+                    <div class="example-box">
+                        <div class="example-title">مثال:</div>
+                        <div class="example-text">${exercise.example}</div>
+                    </div>
+                </div>
+
+                <div class="tips-box">
+                    <div class="tips-title">💡 نکات مفید:</div>
+                    <div class="tips-list">
+                        • آرام و واضح صحبت کنید<br>
+                        • کلمات را درست تلفظ کنید<br>
+                        • جملات کامل بسازید<br>
+                        • از استرس نتراسید!
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="startRecording()">🎙️ شروع تمرین</button>
+                </div>
+            `;
+        }
+
+        function startRecording() {
+            const content = document.getElementById('speakingContent');
+            const exercise = speakingExercises[currentExerciseIndex];
+            
+            content.innerHTML = `
+                <div class="exercise-card">
+                    <div class="exercise-title">${exercise.prompt}</div>
+                </div>
+
+                <div class="recording-indicator">
+                    <h2>🎤 در حال ضبط...</h2>
+                    <p style="margin-top: 15px;">لطفاً به انگلیسی صحبت کنید</p>
+                </div>
+
+                <textarea class="input-box" id="userInput" placeholder="متن خود را اینجا تایپ کنید (برای تست)" rows="4"></textarea>
+
+                <div class="button-group">
+                    <button class="btn btn-danger" onclick="stopRecording()">⏹️ توقف و ارزیابی</button>
+                </div>
+            `;
+        }
+
+        function stopRecording() {
+            const userInput = document.getElementById('userInput').value.trim();
+            
+            if (!userInput) {
+                alert('لطفاً متنی وارد کنید!');
+                return;
+            }
+
+            // Mock evaluation
+            const score = Math.floor(Math.random() * 30) + 70; // 70-100
+            const feedbacks = [
+                "عالی! تلفظ شما بسیار خوب بود.",
+                "خوب است! سعی کنید روی تلفظ کلمات بیشتر کار کنید.",
+                "خیلی خوب! گرامر شما درست است.",
+                "بد نیست! روی آهنگ جملات کار کنید.",
+            ];
+            const feedback = feedbacks[Math.floor(Math.random() * feedbacks.length)];
+
+            showFeedback(score, feedback, userInput);
+        }
+
+        function showFeedback(score, feedback, userText) {
+            const content = document.getElementById('speakingContent');
+            const scoreClass = score >= 80 ? 'score-good' : score >= 60 ? 'score-ok' : 'score-bad';
+            
